@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { defaultMessage, email, social, whatsappNumber, whatsappUrl } from '../data/contact';
+const topics = ['produção', 'custo', 'estoque', 'equipe e acessos'];
+---
+
+<footer class="contact" id="contato">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <h2>Me conte o que hoje depende de planilha.</h2>
+        <p>Marque o que você controla nela e a mensagem sai pronta. Você fala direto comigo, que vou levantar o processo e construir o sistema.</p>
+        <p class="mail">Prefere e-mail? <a href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <form class="composer" data-number={whatsappNumber} data-default={defaultMessage}>
+        <fieldset>
+          <legend>O que você controla em planilha?</legend>
+          <div class="chips">
+            {topics.map((t, i) => (
+              <label><input type="checkbox" id={`tema-${i}`} value={t} /><span>{t[0].toUpperCase() + t.slice(1)}</span></label>
+            ))}
+          </div>
+        </fieldset>
+        <p class="bubble" aria-live="polite">{defaultMessage}</p>
+        <a class="button wide" href={whatsappUrl}><Icon name="whatsapp" size={22} />Enviar no WhatsApp</a>
+      </form>
+    </div>
+    <div class="legal">
+      <span>© 2026 Guga Miler</span>
+      <ul>
+        {social.map((s) => <li><a href={s.url} rel="me"><Icon name={s.icon} size={18} />{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<a class="button float" href={whatsappUrl}><Icon name="whatsapp" size={22} />Chamar no WhatsApp</a>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.composer');
+  const bubble = form?.querySelector('.bubble');
+  const send = form?.querySelector<HTMLAnchorElement>('a.button');
+  if (form && bubble && send) {
+    const update = () => {
+      const picked = [...form.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value);
+      const list = new Intl.ListFormat('pt-BR').format(picked);
+      const text = picked.length
+        ? `Olá, Guga! Vi seu portfólio. Hoje controlo ${list} em planilha e queria conversar sobre um sistema.`
+        : form.dataset.default!;
+      bubble.textContent = text;
+      send.href = `https://wa.me/${form.dataset.number}?text=${encodeURIComponent(text)}`;
+    };
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    update(); // o navegador pode restaurar opções marcadas
+  }
+
+  // No celular, o botão fixo some quando já há um botão do WhatsApp à vista.
+  const float = document.querySelector('.float');
+  const visible = new Set<Element>();
+  const watcher = new IntersectionObserver((entries) => {
+    for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+    float?.classList.toggle('hidden', visible.size > 0);
+  });
+  document.querySelectorAll('#contato, .hero .button').forEach((el) => watcher.observe(el));
+</script>

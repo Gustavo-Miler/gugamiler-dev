@@ -1,60 +1,84 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Compare from '../components/Compare.astro';
+import Icon from '../components/Icon.astro';
+import { whatsappUrl } from '../data/contact';
 import { getCollection } from 'astro:content';
 
-const cases = (await getCollection('cases')).sort((a, b) => {
-  const fa = a.data.featured ? 1 : 0;
-  const fb = b.data.featured ? 1 : 0;
-  if (fa !== fb) return fb - fa;
-  const da = a.data.date?.getTime() ?? 0;
-  const db = b.data.date?.getTime() ?? 0;
-  return db - da;
-});
+const cases = (await getCollection('cases')).sort(
+  (a, b) =>
+    Number(b.data.featured) - Number(a.data.featured) ||
+    (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0),
+);
+
+const shifts = [
+  ['O preço do insumo muda e o custo do mês passado muda junto.', 'O preço fica congelado por dia. O passado não se mexe.'],
+  ['A sobra de ontem entra na conta duas vezes.', 'A sobra vira insumo do próximo lote e o custo é transferido.'],
+  ['Todo mundo abre o mesmo arquivo e vê tudo.', 'Cada pessoa vê e altera só o que cabe ao seu papel.'],
+  ['O número da produção só chega depois, no papel.', 'A equipe registra a batida no celular, na hora.'],
+];
+
+const steps = [
+  ['Levantamento', 'Entendo o processo como ele acontece hoje, incluindo o que só existe na planilha.'],
+  ['Modelagem', 'Defino os dados, as regras de custo e o que cada papel pode ver e alterar.'],
+  ['Desenvolvimento', 'Construo as telas para quem usa: blocos grandes no celular, visão densa no escritório.'],
+  ['Implantação', 'Publico, treino a equipe e continuo evoluindo o sistema com o uso diário.'],
+];
 ---
 
 <BaseLayout>
-  <main>
-    <section class="hero">
-      <p class="eyebrow">Portfólio — Guga Miler</p>
-      <h1>Sistemas sob medida para operações que ainda rodam em planilha.</h1>
-      <p class="lede">
-        Levantamento do processo, modelagem de dados, desenvolvimento e deploy — do
-        zero ao uso diário no chão de fábrica. Foco em custo, permissões e
-        usabilidade real para quem trabalha de pé, com o celular na mão.
-      </p>
-      <div class="hero-links">
-        <a href="https://x.com/gugamiler" rel="me">X / Twitter ↗</a>
-        <a href="https://github.com/gugamiler" rel="me">GitHub ↗</a>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <h1>Sistemas sob medida para operações que ainda rodam em planilha.</h1>
+        <div>
+          <p>Sou Guga Miler. Desenvolvo sistemas de produção, custo e estoque para pequenas indústrias, do levantamento ao uso diário no chão de fábrica.</p>
+          <div class="actions">
+            <a class="button" href={whatsappUrl}><Icon name="whatsapp" size={22} />Conversar no WhatsApp</a>
+            <a class="text-link" href="#cases">Ver um sistema em uso</a>
+          </div>
+        </div>
       </div>
-    </section>
+      <Compare />
+    </div>
+  </section>
 
-    <section class="cases">
-      <h2>Cases</h2>
-      {
-        cases.length === 0 && (
-          <p>Nenhum case publicado ainda — <a href="/">volte em breve</a>.</p>
-        )
-      }
-      <div class="case-grid">
-        {
-          cases.map((entry) => (
-            <a class="case-card" href={`/cases/${entry.id}/`}>
-              {entry.data.hero && <img src={entry.data.hero} alt="" loading="lazy" />}
-              <div class="case-card-body">
-                <div class="case-meta">
-                  <span class="status">{entry.data.status}</span>
-                  <span>{entry.data.period}</span>
-                </div>
-                <h3>{entry.data.title}</h3>
-                <p>{entry.data.summary}</p>
-                <ul class="stack-pills">
-                  {entry.data.stack.slice(0, 4).map((item) => <li>{item}</li>)}
-                </ul>
-              </div>
-            </a>
-          ))
-        }
+  <section class="section">
+    <div class="wrap">
+      <h2>O que muda quando a planilha sai de cena</h2>
+      <dl class="shifts">
+        {shifts.map(([before, after]) => <div><dt>{before}</dt><dd>{after}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section cases" id="cases">
+    <div class="wrap">
+      {cases.map(({ id, data }) => (
+        <article class="case-row">
+          <div class="case-copy">
+            <p class="case-meta"><span class="status">{data.status}</span>{data.period}</p>
+            <h2><a href={`/cases/${id}/`}>{data.title}</a></h2>
+            <p>{data.summary}</p>
+            {data.metrics.length > 0 && (
+              <dl class="metrics">{data.metrics.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
+            )}
+            <a class="button outline" href={`/cases/${id}/`} aria-label={`Ler o case: ${data.title}`}>Ler o case completo</a>
+          </div>
+          {data.cover && <a class="case-cover" href={`/cases/${id}/`} tabindex="-1" aria-hidden="true"><Image src={data.cover} alt="" width={900} /></a>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="como-trabalho">
+    <div class="wrap process">
+      <div>
+        <h2>Você fala com quem constrói</h2>
+        <p>Não há intermediário entre a sua operação e o código. A mesma pessoa acompanha o processo, desenvolve e treina a equipe.</p>
       </div>
-    </section>
-  </main>
+      <ol>{steps.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>
+    </div>
+  </section>
 </BaseLayout>

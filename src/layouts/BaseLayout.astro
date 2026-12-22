@@ -1,18 +1,34 @@
 ---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/instrument-sans';
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Contact from '../components/Contact.astro';
+import Icon from '../components/Icon.astro';
+import { social as profiles, whatsappUrl } from '../data/contact';
+import defaultImage from '../assets/cases/fabril-lotes-mock.png';
 
 interface Props {
   title?: string;
   description?: string;
+  image?: ImageMetadata;
+  type?: 'website' | 'article';
 }
 
 const {
   title,
-  description = 'Portfólio de Guga Miler — sistemas sob medida para pequenas indústrias que ainda rodam em planilha.',
+  description = 'Guga Miler desenvolve sistemas sob medida para pequenas indústrias que ainda rodam em planilha: produção, custo, estoque e acessos.',
+  image = defaultImage,
+  type = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} · gugamiler.dev` : 'gugamiler.dev — Guga Miler';
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const pageTitle = title ? `${title} · Guga Miler` : 'Guga Miler · Sistemas sob medida para pequenas indústrias';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const social = await getImage({
+  src: image, width: 1200, height: 630, fit: 'cover', position: 'left top', format: 'png', layout: 'none',
+});
+const socialUrl = new URL(social.src, Astro.site);
 ---
 
 <!doctype html>
@@ -22,33 +38,37 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="generator" content={Astro.generator} />
-    {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#faf8f3" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="pt_BR" />
     <meta property="og:site_name" content="gugamiler.dev" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@gugamiler" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
+    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <header class="site-header">
-      <a class="brand" href="/">
-        <span class="brand-mark">GM</span>
-        <span>gugamiler<span class="brand-dot">.dev</span></span>
-      </a>
-      <nav>
-        <a href="/">Início</a>
-        <a href="https://x.com/gugamiler" rel="me">X</a>
-        <a href="https://github.com/gugamiler" rel="me">GitHub</a>
-      </nav>
+      <div class="wrap">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">GM</span>Guga Miler</a>
+        <nav aria-label="Principal">
+          <a class="nav-text" href="/#cases">Case</a>
+          <a class="nav-text" href="/#como-trabalho">Como trabalho</a>
+          {profiles.map((p) => <a class="nav-icon" href={p.url} rel="me" aria-label={p.label} title={p.label}><Icon name={p.icon} size={19} /></a>)}
+          <a class="button small" href={whatsappUrl}><Icon name="whatsapp" size={18} />WhatsApp</a>
+        </nav>
+      </div>
     </header>
-    <slot />
-    <footer class="site-footer">
-      <p>© 2026 Guga Miler · Astro + Cloudflare.</p>
-      <p class="footer-links">
-        <a href="https://x.com/gugamiler" rel="me">x.com/gugamiler</a>
-        <a href="https://github.com/gugamiler" rel="me">github.com/gugamiler</a>
-      </p>
-    </footer>
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Contact />
   </body>
 </html>

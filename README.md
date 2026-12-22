@@ -16,13 +16,15 @@ gugamiler-dev/
 ├── astro.config.mjs         # site: https://gugamiler.dev, output: 'static'
 ├── wrangler.jsonc           # Workers Assets apontando para ./dist
 ├── public/
-│   ├── favicon.svg
-│   └── cases/               # prints/mockups anonimizados do case
+│   └── favicon.svg
 ├── scripts/
 │   └── mock-seed.json       # seed fictício (nunca dados reais)
 └── src/
+    ├── assets/cases/        # prints/mockups anonimizados (otimizados no build)
     ├── content.config.ts    # coleção "cases" (glob + schema Zod)
     ├── content/cases/       # um arquivo .md por case
+    ├── components/          # comparador, contato e ícones
+    ├── data/contact.ts      # WhatsApp, e-mail e redes
     ├── layouts/BaseLayout.astro
     ├── pages/
     │   ├── index.astro      # abertura + cases em destaque
@@ -56,9 +58,12 @@ npm run preview    # serve o build localmente
    period: "ago–nov/2026"
    status: "em produção"        # em produção | entregue | em desenvolvimento | pausado
    stack: ["Postgres + RLS", "PWA"]
-   highlights: ["Destaque 1", "Destaque 2"]
+   highlights: ["O que mudou para o cliente"]
+   metrics: [{ value: "5", label: "papéis de acesso" }]  # opcional
    featured: true               # aparece na home
-   hero: "/cases/minha-tela.png"
+   hero: "../../assets/cases/minha-tela.png"
+   heroAlt: "Descrição da tela"
+   cover: "../../assets/cases/outra-tela.png"  # opcional, imagem na home
    date: 2026-11-30
    ---
    ```
@@ -69,8 +74,8 @@ npm run preview    # serve o build localmente
 2. O corpo do Markdown vira a página em `/cases/meu-novo-case/`.
    Diagramas são suportados via bloco ` ```mermaid ` (renderizado no navegador).
 
-3. Se o case tiver telas, salve os PNGs em `public/cases/` e referencie com
-   `![legenda](/cases/arquivo.png)`.
+3. Se o case tiver telas, salve os PNGs em `src/assets/cases/` e referencie com
+   `![descrição](../../assets/cases/arquivo.png)`.
 
 ## Deploy na Cloudflare
 
@@ -99,6 +104,8 @@ deploy` usando `CLOUDFLARE_API_TOKEN` como secret.
 
 - Nenhuma referência a clientes, pessoas, preços ou volumes reais no diff.
 - Telas sempre geradas a partir de dados fictícios (`scripts/mock-seed.json`).
+- O único contato esperado na busca abaixo é o e-mail público do Guga, em
+  `src/data/contact.ts`.
 - Procurar termos sensíveis antes de commit (ajuste os termos à esquerda
   conforme o projeto — nunca deixe nomes reais de clientes no repo):
 

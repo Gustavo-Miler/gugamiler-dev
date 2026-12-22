@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 
@@ -11,52 +12,52 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
-const { title, summary, role, period, status, stack, highlights, hero } = entry.data;
+const { Content, headings } = await render(entry);
+const { title, summary, role, period, status, stack, highlights, metrics, hero, heroAlt } = entry.data;
+const sections = headings.filter((h) => h.depth === 2);
 ---
 
-<BaseLayout title={title} description={summary}>
+<BaseLayout title={title} description={summary} image={hero} type="article">
   <article class="case">
-    <a class="back" href="/">← Voltar</a>
-
     <header class="case-header">
-      <p class="eyebrow">Case study</p>
-      <h1>{title}</h1>
-      <p class="lede">{summary}</p>
-      <dl class="case-facts">
-        <div>
-          <dt>Papel</dt>
-          <dd>{role}</dd>
-        </div>
-        <div>
-          <dt>Período</dt>
-          <dd>{period}</dd>
-        </div>
-        <div>
-          <dt>Status</dt>
-          <dd><span class="status">{status}</span></dd>
-        </div>
-      </dl>
-      <ul class="stack-pills">
-        {stack.map((item) => <li>{item}</li>)}
-      </ul>
+      <div class="wrap">
+        <a class="back" href="/#cases">← Todos os cases</a>
+        <h1>{title}</h1>
+        <p class="lede">{summary}</p>
+      </div>
     </header>
 
-    {hero && <img class="case-hero" src={hero} alt={`Tela do sistema descrita no case “${title}” — simulação com dados fictícios`} />}
+    <div class="wrap">
+      {hero && <Image class="case-hero" src={hero} alt={heroAlt} width={1160} loading="eager" fetchpriority="high" />}
 
-    {
-      highlights.length > 0 && (
-        <aside class="highlights">
-          <h2>Destaques</h2>
-          <ul>
-            {highlights.map((item) => <li>{item}</li>)}
-          </ul>
+      {metrics.length > 0 && (
+        <dl class="metrics">
+          {metrics.map((m) => <div><dt>{m.label}</dt><dd>{m.value}</dd></div>)}
+        </dl>
+      )}
+
+      <div class="case-body">
+        <aside>
+          <dl class="case-facts">
+            <div><dt>Status</dt><dd><span class="status">{status}</span></dd></div>
+            <div><dt>Período</dt><dd>{period}</dd></div>
+            <div><dt>Papel</dt><dd>{role}</dd></div>
+            <div><dt>Tecnologias</dt><dd>{stack.join(', ')}</dd></div>
+          </dl>
+          <nav class="toc" aria-label="Neste case">
+            <ul>{sections.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </nav>
         </aside>
-      )
-    }
-
-    <div class="prose">
-      <Content />
+        <div class="prose">
+          {highlights.length > 0 && (
+            <section>
+              <h2>O que mudou na operação</h2>
+              <ul class="outcomes">{highlights.map((item) => <li>{item}</li>)}</ul>
+            </section>
+          )}
+          <Content />
+        </div>
+      </div>
     </div>
   </article>
 
@@ -67,7 +68,13 @@ const { title, summary, role, period, status, stack, highlights, hero } = entry.
       if (!blocks.length) return;
       try {
         const mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')).default;
-        mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+        mermaid.initialize({ startOnLoad: false, theme: 'base', securityLevel: 'strict',
+          themeVariables: {
+            fontFamily: 'Instrument Sans Variable, sans-serif', primaryColor: '#ffffff', primaryTextColor: '#1f1c17',
+            primaryBorderColor: '#b23b12', lineColor: '#57503f', edgeLabelBackground: '#f3efe6',
+          },
+        });
+        await document.fonts.ready;
         for (const block of blocks) {
           const pre = block.parentElement;
           const source = block.textContent ?? '';

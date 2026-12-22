@@ -1,6 +1,6 @@
 ---
 title: "Gestão de produção por bateladas para uma fábrica de alimentos"
-summary: "Sistema em produção para uma fábrica de pequeno porte: bateladas, custo por kg, insumos com preço congelado por dia, reprocesso de sobras e acesso por papel — usado no chão de fábrica e no escritório desde ago/2026."
+summary: "Uma fábrica de pequeno porte trocou as planilhas por um sistema único de produção, custo por kg, insumos e acessos, usado no chão de fábrica e no escritório desde ago/2026."
 role: "Desenvolvedor independente — levantamento, modelagem de dados, desenvolvimento, deploy, treinamento e evolução"
 period: "ago–nov/2026"
 status: "em produção"
@@ -12,13 +12,20 @@ stack:
   - "node:test"
   - "CI/CD (master/staging)"
 highlights:
-  - "29 tabelas e ~20 RPCs de escrita com autorização no servidor"
-  - "156 asserções em node:test, incluindo golden masters de fichas reais"
-  - "176 commits em ~3,5 meses, com dois ambientes e CI/CD"
-  - "Preço congelado por dia: o passado não muda"
+  - "O custo por kg de cada dia fica registrado e não muda quando o preço do insumo muda."
+  - "A sobra de um dia entra como insumo no próximo, sem duplicar custo."
+  - "Cada pessoa vê e altera só o que cabe ao seu papel."
+  - "A produção é registrada no celular, direto no chão de fábrica."
+metrics:
+  - { value: "5", label: "papéis de acesso" }
+  - { value: "29", label: "tabelas no banco" }
+  - { value: "156", label: "asserções de teste" }
+  - { value: "2", label: "ambientes com CI/CD" }
 featured: true
 date: 2026-11-30
-hero: "/cases/fabril-lotes-mock.png"
+hero: "../../assets/cases/fabril-lotes-mock.png"
+heroAlt: "Tela de produção com os lotes da semana, kg produzidos, sobra e reprocesso. Dados fictícios."
+cover: "../../assets/cases/fabril-custos-mock.png"
 ---
 
 ## Contexto
@@ -42,7 +49,7 @@ Está **em produção desde ago/2026**, com expansões contínuas até nov/2026.
 > `Insumo X`, `Farinha Tipo A`, `Operador Demo`). Nenhum dado real de cliente
 > aparece aqui.
 
-## Números verificáveis
+## Números do projeto
 
 | Métrica | Valor |
 |---|---|
@@ -83,7 +90,7 @@ flowchart TD
     PG -->|"triggers"| REG["Regras de negócio<br/>no banco"]
     SPA -.->|"gestão de acessos"| EF["Edge Function<br/>Deno/TS"]
     EF --> PG
-    PG --> CI["CI/CD — master / staging"]
+    CI["CI/CD<br/>master / staging"] -.->|"publica"| SPA
 ```
 
 ## Decisões & trade-offs
@@ -106,21 +113,26 @@ depois de validada contra o acumulado.
 
 ## Telas (simulação com dados fictícios)
 
-![Produção por bateladas — desktop](/cases/fabril-lotes-mock.png)
+<figure>
 
-*Bateladas no desktop: lotes, batidas, kg produzidos e reprocesso de sobra. Dados fictícios.*
+![Tela de insumos e estoque no desktop](../../assets/cases/fabril-estoque-mock.png)
 
-![Insumos e estoque — desktop](/cases/fabril-estoque-mock.png)
+<figcaption>Preço congelado por dia e posição de estoque.</figcaption>
+</figure>
 
-*Preço congelado por dia e posição de estoque. Dados fictícios.*
+<figure>
 
-![Custos do dia — desktop](/cases/fabril-custos-mock.png)
+![Tela de custos do dia no desktop](../../assets/cases/fabril-custos-mock.png)
 
-*Custo por kg, sobra aproveitada e mão de obra do dia. Dados fictícios.*
+<figcaption>Custo por kg, sobra aproveitada e mão de obra do dia.</figcaption>
+</figure>
 
-![Hub do dia — mobile](/cases/fabril-mobile-mock.png)
+<figure class="phone">
 
-*O dia de produção em blocos grandes, pensado para o chão de fábrica. Dados fictícios.*
+![Tela inicial do dia no celular](../../assets/cases/fabril-mobile-mock.png)
+
+<figcaption>O dia de produção em blocos grandes, pensado para o chão de fábrica.</figcaption>
+</figure>
 
 ## Limitações & evolução
 

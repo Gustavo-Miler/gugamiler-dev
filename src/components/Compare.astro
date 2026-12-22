@@ -1,0 +1,55 @@
+---
+// Comparador planilha → sistema. Dados fictícios, os mesmos de scripts/mock-seed.json.
+import { Image } from 'astro:assets';
+import desktop from '../assets/cases/fabril-lotes-mock.png';
+import mobile from '../assets/cases/fabril-mobile-mock.png';
+
+const cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const rows: [string, string?][][] = [
+  [['Data', 'h'], ['Custo/kg', 'h'], ['Produzido', 'h'], ['Receita', 'h'], ['Sobra', 'h'], ['Farinha', 'h'], ['Obs.', 'h']],
+  [['10/08'], ['3,58'], ['100'], ['Produto Base'], ['4,5'], ['4,20'], ['']],
+  [['11/08'], ['#REF!', 'err'], ['40'], ['Prod. Premium'], ['2,1', 'warn'], ['4,20'], ['sobra já somada?', 'warn']],
+  [['12/8', 'warn'], ['#VALOR!', 'err'], ['150 kg', 'warn'], ['produto base'], [''], ['4,55', 'warn'], ['preço mudou tudo', 'warn']],
+  [['12/08'], ['3,42'], ['150'], ['Produto Base'], ['0'], ['4,20'], ['repetido?', 'warn']],
+  [['TOTAL', 'h'], ['#REF!', 'err'], ['#VALOR!', 'err'], [''], ['6,6'], [''], ['conferir c/ caderno', 'warn']],
+  ...Array.from({ length: 9 }, () => cols.map(() => [''] as [string])),
+];
+---
+
+<figure class="compare">
+  <div class="compare-stage" style="--v: 0.4">
+    <div class="sheet" aria-hidden="true">
+      <div class="sheet-bar">producao_agosto_FINAL_v3 (2).xlsx</div>
+      <table>
+        <thead><tr><th></th>{cols.map((c) => <th>{c}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr><th>{i + 1}</th>{row.map(([text, kind]) => <td class={kind}>{text}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="after">
+      <Image class="after-desktop" src={desktop} width={1160} loading="eager" fetchpriority="high"
+        alt="Tela do sistema: bateladas da semana, sobra, reprocesso e custo por kg." />
+      <Image class="after-mobile" src={mobile} width={400} loading="eager"
+        alt="Tela do sistema no celular: produção do dia e botão de nova batida." />
+    </div>
+    <span class="handle" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" /></svg>
+    </span>
+    <input id="compare" type="range" min="0" max="100" value="40" aria-label="Comparar a planilha com o sistema" />
+  </div>
+  <figcaption>
+    <span>Planilha</span>
+    <span class="hint">Arraste para comparar <span class="nb">(dados fictícios)</span></span>
+    <span>Sistema</span>
+  </figcaption>
+</figure>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#compare');
+  input?.addEventListener('input', () => {
+    input.parentElement?.style.setProperty('--v', String(Number(input.value) / 100));
+  });
+</script>

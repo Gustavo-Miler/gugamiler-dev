@@ -4,6 +4,10 @@
   // Deploy: `npx wrangler deploy` (ver README.md).
   "name": "gugamiler-dev",
   "compatibility_date": "2026-12-22",
+  // Só o domínio próprio fica público (sem cópia em workers.dev).
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "gugamiler.dev", "custom_domain": true }],
   "assets": {
     "directory": "./dist"
   }
