@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const cases = (await getCollection('cases')).sort((a, b) => {
+  const fa = a.data.featured ? 1 : 0;
+  const fb = b.data.featured ? 1 : 0;
+  if (fa !== fb) return fb - fa;
+  const da = a.data.date?.getTime() ?? 0;
+  const db = b.data.date?.getTime() ?? 0;
+  return db - da;
+});
+---
+
+<BaseLayout>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Portfólio — Guga Miler</p>
+      <h1>Sistemas sob medida para operações que ainda rodam em planilha.</h1>
+      <p class="lede">
+        Levantamento do processo, modelagem de dados, desenvolvimento e deploy — do
+        zero ao uso diário no chão de fábrica. Foco em custo, permissões e
+        usabilidade real para quem trabalha de pé, com o celular na mão.
+      </p>
+      <div class="hero-links">
+        <a href="https://x.com/gugamiler" rel="me">X / Twitter ↗</a>
+        <a href="https://github.com/gugamiler" rel="me">GitHub ↗</a>
+      </div>
+    </section>
+
+    <section class="cases">
+      <h2>Cases</h2>
+      {
+        cases.length === 0 && (
+          <p>Nenhum case publicado ainda — <a href="/">volte em breve</a>.</p>
+        )
+      }
+      <div class="case-grid">
+        {
+          cases.map((entry) => (
+            <a class="case-card" href={`/cases/${entry.id}/`}>
+              {entry.data.hero && <img src={entry.data.hero} alt="" loading="lazy" />}
+              <div class="case-card-body">
+                <div class="case-meta">
+                  <span class="status">{entry.data.status}</span>
+                  <span>{entry.data.period}</span>
+                </div>
+                <h3>{entry.data.title}</h3>
+                <p>{entry.data.summary}</p>
+                <ul class="stack-pills">
+                  {entry.data.stack.slice(0, 4).map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</BaseLayout>

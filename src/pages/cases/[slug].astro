@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases');
+  return cases.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, summary, role, period, status, stack, highlights, hero } = entry.data;
+---
+
+<BaseLayout title={title} description={summary}>
+  <article class="case">
+    <a class="back" href="/">← Voltar</a>
+
+    <header class="case-header">
+      <p class="eyebrow">Case study</p>
+      <h1>{title}</h1>
+      <p class="lede">{summary}</p>
+      <dl class="case-facts">
+        <div>
+          <dt>Papel</dt>
+          <dd>{role}</dd>
+        </div>
+        <div>
+          <dt>Período</dt>
+          <dd>{period}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd><span class="status">{status}</span></dd>
+        </div>
+      </dl>
+      <ul class="stack-pills">
+        {stack.map((item) => <li>{item}</li>)}
+      </ul>
+    </header>
+
+    {hero && <img class="case-hero" src={hero} alt={`Tela do sistema descrita no case “${title}” — simulação com dados fictícios`} />}
+
+    {
+      highlights.length > 0 && (
+        <aside class="highlights">
+          <h2>Destaques</h2>
+          <ul>
+            {highlights.map((item) => <li>{item}</li>)}
+          </ul>
+        </aside>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+
+  <script is:inline>
+    // Renderiza blocos ```mermaid do corpo do case (carregado sob demanda).
+    (async () => {
+      const blocks = document.querySelectorAll('pre > code.language-mermaid');
+      if (!blocks.length) return;
+      try {
+        const mermaid = (await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')).default;
+        mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+        for (const block of blocks) {
+          const pre = block.parentElement;
+          const source = block.textContent ?? '';
+          const id = 'mermaid-' + Math.random().toString(36).slice(2, 9);
+          try {
+            const { svg } = await mermaid.render(id, source);
+            const wrap = document.createElement('div');
+            wrap.className = 'mermaid';
+            wrap.innerHTML = svg;
+            pre.replaceWith(wrap);
+          } catch (err) {
+            console.error('Falha ao renderizar diagrama Mermaid:', err);
+          }
+        }
+      } catch (err) {
+        console.error('Falha ao carregar Mermaid:', err);
+      }
+    })();
+  </script>
+</BaseLayout>

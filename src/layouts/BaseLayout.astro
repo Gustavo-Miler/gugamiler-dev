@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Portfólio de Guga Miler — sistemas sob medida para pequenas indústrias que ainda rodam em planilha.',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · gugamiler.dev` : 'gugamiler.dev — Guga Miler';
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="gugamiler.dev" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <span class="brand-mark">GM</span>
+        <span>gugamiler<span class="brand-dot">.dev</span></span>
+      </a>
+      <nav>
+        <a href="/">Início</a>
+        <a href="https://x.com/gugamiler" rel="me">X</a>
+        <a href="https://github.com/gugamiler" rel="me">GitHub</a>
+      </nav>
+    </header>
+    <slot />
+    <footer class="site-footer">
+      <p>© 2026 Guga Miler · Astro + Cloudflare.</p>
+      <p class="footer-links">
+        <a href="https://x.com/gugamiler" rel="me">x.com/gugamiler</a>
+        <a href="https://github.com/gugamiler" rel="me">github.com/gugamiler</a>
+      </p>
+    </footer>
+  </body>
+</html>

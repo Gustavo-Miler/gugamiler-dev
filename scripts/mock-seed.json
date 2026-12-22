@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "descricao": "Seed 100% fictício para as telas de demonstração do case 'produção por bateladas'. Nenhum dado real de cliente, nenhuma chave, nenhuma URL interna. Não usar em produção.",
+    "empresa_ficticia": "Fábrica Aurora",
+    "periodo_ficticio": "2026-08-10 a 2026-08-14",
+    "rotulo": "simulação — dados fictícios"
+  },
+  "papeis": ["dono", "gerencia", "rh", "producao", "almoxarifado"],
+  "usuarios": [
+    { "nome": "Operador Demo", "papel": "producao", "dispositivo": "mobile" },
+    { "nome": "Gerente Demo", "papel": "gerencia", "dispositivo": "desktop" },
+    { "nome": "Almoxarife Demo", "papel": "almoxarifado", "dispositivo": "desktop" }
+  ],
+  "insumos": [
+    { "codigo": "INS-001", "nome": "Farinha Tipo A", "unidade": "kg", "estoque": 320 },
+    { "codigo": "INS-002", "nome": "Insumo X", "unidade": "kg", "estoque": 148 },
+    { "codigo": "INS-003", "nome": "Açúcar Cristal", "unidade": "kg", "estoque": 96 },
+    { "codigo": "INS-004", "nome": "Embalagem Pote 500 ml", "unidade": "un", "estoque": 520 }
+  ],
+  "registro_diario_preco": [
+    { "insumo": "INS-001", "data": "2026-08-10", "preco_por_unidade": 4.2 },
+    { "insumo": "INS-001", "data": "2026-08-14", "preco_por_unidade": 4.55 },
+    { "insumo": "INS-002", "data": "2026-08-10", "preco_por_unidade": 7.9 },
+    { "insumo": "INS-003", "data": "2026-08-10", "preco_por_unidade": 3.1 },
+    { "insumo": "INS-004", "data": "2026-08-10", "preco_por_unidade": 1.35 }
+  ],
+  "receitas": [
+    {
+      "codigo": "REC-001",
+      "nome": "Produto Base",
+      "rendimento_kg": 50,
+      "componentes": [
+        { "insumo": "INS-001", "quantidade_kg": 30 },
+        { "insumo": "INS-003", "quantidade_kg": 12 }
+      ]
+    },
+    {
+      "codigo": "REC-002",
+      "nome": "Produto Premium",
+      "rendimento_kg": 40,
+      "componentes": [
+        { "insumo": "INS-001", "quantidade_kg": 25 },
+        { "insumo": "INS-002", "quantidade_kg": 10 },
+        { "insumo": "INS-003", "quantidade_kg": 8 }
+      ]
+    }
+  ],
+  "bateladas": [
+    {
+      "lote": "LOTE-MOCK-001",
+      "data": "2026-08-10",
+      "receita": "REC-001",
+      "batidas": [
+        { "hora": "07:40", "quantidade_kg": 50 },
+        { "hora": "09:15", "quantidade_kg": 50 }
+      ],
+      "produzido_kg": 100,
+      "sobra_kg": 4.5,
+      "sobra_reprocessada_em": "LOTE-MOCK-002"
+    },
+    {
+      "lote": "LOTE-MOCK-002",
+      "data": "2026-08-11",
+      "receita": "REC-002",
+      "batidas": [{ "hora": "07:55", "quantidade_kg": 40 }],
+      "produzido_kg": 40,
+      "sobra_kg": 2.1,
+      "sobra_reprocessada_em": null
+    },
+    {
+      "lote": "LOTE-MOCK-003",
+      "data": "2026-08-12",
+      "receita": "REC-001",
+      "batidas": [
+        { "hora": "08:05", "quantidade_kg": 50 },
+        { "hora": "10:30", "quantidade_kg": 50 },
+        { "hora": "13:10", "quantidade_kg": 50 }
+      ],
+      "produzido_kg": 150,
+      "sobra_kg": 0,
+      "sobra_reprocessada_em": null
+    }
+  ],
+  "custos_dia": [
+    {
+      "data": "2026-08-12",
+      "custo_por_kg": 3.42,
+      "producao_total_kg": 150,
+      "sobra_aproveitada_kg": 6.6,
+      "mao_de_obra": 240
+    }
+  ],
+  "custos_por_kg_ultimos_dias": [
+    { "data": "2026-08-10", "custo_por_kg": 3.58 },
+    { "data": "2026-08-11", "custo_por_kg": 3.61 },
+    { "data": "2026-08-12", "custo_por_kg": 3.42 },
+    { "data": "2026-08-13", "custo_por_kg": 3.55 },
+    { "data": "2026-08-14", "custo_por_kg": 3.49 }
+  ]
+}
