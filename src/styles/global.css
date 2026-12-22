@@ -80,13 +80,13 @@ a:hover { text-decoration-thickness: 2px; }
 .after .after-mobile { display: none; }
 .handle { position: absolute; inset: 0 auto 0 var(--p); width: 3px; margin-left: -1.5px; background: var(--rust); }
 .handle svg { position: absolute; top: 72%; left: 50%; width: 48px; height: 48px; padding: 12px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--rust); color: #fff; box-shadow: 0 4px 14px #1f1c1766; }
-.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.compare input::-webkit-slider-thumb { width: 44px; height: 44px; }
-.compare input::-moz-range-thumb { width: 44px; height: 44px; border: 0; }
+.compare-stage > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.compare-stage > input::-webkit-slider-thumb { width: 44px; height: 44px; }
+.compare-stage > input::-moz-range-thumb { width: 44px; height: 44px; border: 0; }
 .compare-stage:has(:focus-visible) { outline: 3px solid var(--rust); outline-offset: 4px; }
 .compare figcaption { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; font-weight: 600; }
-.compare .nb { white-space: nowrap; }
-.compare figcaption > span { min-width: auto; }
+.compare-tabs { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .compare .hint { color: var(--soft); font-weight: 400; font-size: 0.95rem; text-align: center; }
 
 .sheet { position: absolute; inset: 0; font: 14px/1.2 Calibri, Carlito, Arial, sans-serif; color: #222; }
@@ -210,11 +210,21 @@ pre code { background: none; padding: 0; overflow-wrap: normal; }
   .site-header .button { display: none; }
   .site-header nav { margin-right: -0.6rem; }
   .hero .button { width: 100%; }
-  .compare-stage { aspect-ratio: auto; height: 430px; }
+  .compare-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 0.9rem; padding: 4px; border: 0; border-radius: 999px; background: #e9e3d6; }
+  .compare-tabs label { position: relative; }
+  .compare-tabs input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+  .compare-tabs span { display: grid; place-items: center; min-height: 44px; border-radius: 999px; font-weight: 600; color: var(--soft); }
+  .compare-tabs input:checked + span { background: var(--ink); color: #fff; }
+  .compare-tabs input:focus-visible + span { outline: 3px solid var(--rust); outline-offset: 2px; }
+  /* Proporção da tela do celular até o fim do cartão "Status do dia". */
+  .compare-stage { aspect-ratio: 750 / 1345; }
+  .compare-stage > input, .handle, .compare .side, .compare .drag { display: none; }
+  .compare figcaption { justify-content: center; }
+  .after { clip-path: none; }
+  .compare:has(#ver-planilha:checked) .after { visibility: hidden; }
+  .sheet tr > :nth-child(n + 5) { display: none; }
   .after .after-desktop { display: none; }
   .after .after-mobile { display: block; }
-  .sheet table { width: 620px; }
-  .compare figcaption { gap: 0.5rem; font-size: 0.95rem; }
   .compare .hint { font-size: 0.88rem; }
   .shifts div { grid-template-columns: minmax(0, 1fr); }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }

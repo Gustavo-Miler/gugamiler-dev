@@ -17,6 +17,12 @@ const rows: [string, string?][][] = [
 ---
 
 <figure class="compare">
+  {/* No celular a tela é estreita demais para dividir: alterna entre as duas (só CSS). */}
+  <fieldset class="compare-tabs">
+    <legend class="sr">Ver a planilha ou o sistema</legend>
+    <label><input type="radio" name="compare-view" id="ver-planilha" value="planilha" autocomplete="off" /><span>Planilha</span></label>
+    <label><input type="radio" name="compare-view" id="ver-sistema" value="sistema" autocomplete="off" checked /><span>Sistema</span></label>
+  </fieldset>
   <div class="compare-stage" style="--v: 0.4">
     <div class="sheet" aria-hidden="true">
       <div class="sheet-bar">producao_agosto_FINAL_v3 (2).xlsx</div>
@@ -41,9 +47,9 @@ const rows: [string, string?][][] = [
     <input id="compare" type="range" min="0" max="100" value="40" aria-label="Comparar a planilha com o sistema" />
   </div>
   <figcaption>
-    <span>Planilha</span>
-    <span class="hint">Arraste para comparar <span class="nb">(dados fictícios)</span></span>
-    <span>Sistema</span>
+    <span class="side">Planilha</span>
+    <span class="hint"><span class="drag">Arraste para comparar. </span>Dados fictícios.</span>
+    <span class="side">Sistema</span>
   </figcaption>
 </figure>
 
