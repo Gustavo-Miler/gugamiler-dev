@@ -11,11 +11,13 @@ stack:
   - "PWA (ES modules, sem bundler)"
   - "node:test"
   - "CI/CD (master/staging)"
-highlights:
-  - "O custo por kg de cada dia fica registrado e não muda quando o preço do insumo muda."
-  - "A sobra de um dia entra como insumo no próximo, sem duplicar custo."
-  - "Cada pessoa vê e altera só o que cabe ao seu papel."
-  - "A produção é registrada no celular, direto no chão de fábrica."
+visual: "compare"
+changesTitle: "O que muda quando a planilha sai de cena"
+changes:
+  - { before: "O preço do insumo muda e o custo do mês passado muda junto.", after: "O preço fica congelado por dia. O passado não se mexe." }
+  - { before: "A sobra de ontem entra na conta duas vezes.", after: "A sobra vira insumo do próximo lote e o custo é transferido." }
+  - { before: "Todo mundo abre o mesmo arquivo e vê tudo.", after: "Cada pessoa vê e altera só o que cabe ao seu papel." }
+  - { before: "O número da produção só chega depois, no papel.", after: "A equipe registra a batida no celular, na hora." }
 metrics:
   - { value: "5", label: "papéis de acesso" }
   - { value: "29", label: "tabelas no banco" }

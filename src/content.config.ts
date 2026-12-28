@@ -9,9 +9,11 @@ const cases = defineCollection({
       summary: z.string(),
       role: z.string(),
       period: z.string(),
-      status: z.enum(['em produção', 'entregue', 'em desenvolvimento', 'pausado']),
+      status: z.enum(['em produção', 'em beta', 'entregue', 'em desenvolvimento', 'pausado']),
       stack: z.array(z.string()).default([]),
-      highlights: z.array(z.string()).default([]),
+      changesTitle: z.string().default('Antes e depois'),
+      changes: z.array(z.object({ before: z.string(), after: z.string() })).default([]),
+      visual: z.enum(['board', 'compare']).optional(), // demonstração interativa no lugar da imagem
       metrics: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
       featured: z.boolean().default(false),
       hero: image().optional(),

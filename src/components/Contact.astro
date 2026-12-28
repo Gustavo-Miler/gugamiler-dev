@@ -1,23 +1,32 @@
 ---
 import Icon from './Icon.astro';
 import { defaultMessage, email, social, whatsappNumber, whatsappUrl } from '../data/contact';
-const topics = ['produção', 'custo', 'estoque', 'equipe e acessos'];
+const linkedin = social.find((s) => s.icon === 'linkedin')!;
+const topics = [
+  ['Um sistema para a empresa', 'um sistema para a minha empresa'],
+  ['Sair das planilhas', 'trocar minhas planilhas por um sistema'],
+  ['IA no trabalho', 'usar IA no trabalho da minha equipe'],
+  ['Outro projeto', 'um projeto'],
+];
 ---
 
 <footer class="contact" id="contato">
   <div class="wrap">
     <div class="contact-grid">
       <div>
-        <h2>Me conte o que hoje depende de planilha.</h2>
-        <p>Marque o que você controla nela e a mensagem sai pronta. Você fala direto comigo, que vou levantar o processo e construir o sistema.</p>
-        <p class="mail">Prefere e-mail? <a href={`mailto:${email}`}>{email}</a></p>
+        <h2>Me conte o que você quer construir.</h2>
+        <p>Pode ser uma ideia, um processo que dá trabalho demais ou um sistema que precisa melhorar. Você fala direto comigo.</p>
+        <ul class="contact-links">
+          <li><a href={`mailto:${email}`}>{email}</a></li>
+          <li><a href={linkedin.url} rel="me"><Icon name="linkedin" size={20} />LinkedIn</a></li>
+        </ul>
       </div>
       <form class="composer" data-number={whatsappNumber} data-default={defaultMessage}>
         <fieldset>
-          <legend>O que você controla em planilha?</legend>
+          <legend>Sobre o que vamos conversar?</legend>
           <div class="chips">
-            {topics.map((t, i) => (
-              <label><input type="checkbox" id={`tema-${i}`} value={t} /><span>{t[0].toUpperCase() + t.slice(1)}</span></label>
+            {topics.map(([label, value]) => (
+              <label><input type="radio" name="tema" value={value} /><span>{label}</span></label>
             ))}
           </div>
         </fieldset>
@@ -42,10 +51,9 @@ const topics = ['produção', 'custo', 'estoque', 'equipe e acessos'];
   const send = form?.querySelector<HTMLAnchorElement>('a.button');
   if (form && bubble && send) {
     const update = () => {
-      const picked = [...form.querySelectorAll<HTMLInputElement>('input:checked')].map((i) => i.value);
-      const list = new Intl.ListFormat('pt-BR').format(picked);
-      const text = picked.length
-        ? `Olá, Guga! Vi seu portfólio. Hoje controlo ${list} em planilha e queria conversar sobre um sistema.`
+      const topic = form.querySelector<HTMLInputElement>('input:checked')?.value;
+      const text = topic
+        ? `Olá, Guga! Vi seu portfólio e queria conversar sobre ${topic}.`
         : form.dataset.default!;
       bubble.textContent = text;
       send.href = `https://wa.me/${form.dataset.number}?text=${encodeURIComponent(text)}`;

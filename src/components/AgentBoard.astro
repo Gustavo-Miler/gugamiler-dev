@@ -1,0 +1,68 @@
+---
+// Quadro ilustrativo do case de agentes: desenho próprio, dados fictícios, não é a tela do produto.
+const columns = [
+  { id: 'todo', name: 'A fazer', cards: [
+    { title: 'Atualizar a documentação', who: 'Ana', state: 'todo', note: 'Descreva o cadastro novo no guia de uso.', after: 'Guia atualizado, 1 arquivo alterado.' },
+  ] },
+  { id: 'doing', name: 'Em andamento', cards: [
+    { title: 'Corrigir o erro no login', who: 'você', state: 'doing', note: 'Agente rodando os testes…' },
+    { title: 'Escrever testes do cadastro', who: 'Bruno', state: 'ask', note: 'Testo também o cadastro por convite?', after: 'Testes prontos, 2 arquivos novos.' },
+  ] },
+  { id: 'done', name: 'Pronto', cards: [
+    { title: 'Trocar o texto do botão', who: 'Ana', state: 'done', note: '1 arquivo alterado, pronto para revisar.' },
+  ] },
+];
+const labels: Record<string, string> = { todo: 'Parado', doing: 'Trabalhando', ask: 'Precisa de você', done: 'Pronto' };
+---
+
+<figure class="agent-board">
+  <div class="board">
+    {columns.map((col) => (
+      <section aria-label={col.name}>
+        <p class="board-col">{col.name}</p>
+        <div class="board-cards" data-col={col.id}>
+          {col.cards.map((c) => (
+            <div class="task" data-state={c.state} data-after={c.after} tabindex="-1">
+              <p class="task-state">{labels[c.state]}</p>
+              <p class="task-title">{c.title}</p>
+              <p class="task-note">{c.note}</p>
+              {c.state === 'todo' && <div class="task-actions"><button type="button">Iniciar</button></div>}
+              {c.state === 'ask' && <div class="task-actions"><button type="button">Sim</button><button type="button" class="ghost">Não</button></div>}
+              <p class="task-who">Pedido por {c.who}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+  <figcaption>Aperte Iniciar ou responda ao agente. Ilustração com dados fictícios, não é a tela do produto.</figcaption>
+  <p class="sr" aria-live="polite"></p>
+</figure>
+
+<script>
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  document.querySelectorAll<HTMLElement>('.agent-board').forEach((board) => {
+    const live = board.querySelector('[aria-live]')!;
+    const set = (task: HTMLElement, state: string, label: string, note: string, col: string) => {
+      task.dataset.state = state;
+      task.querySelector('.task-state')!.textContent = label;
+      task.querySelector('.task-note')!.textContent = note;
+      const target = board.querySelector(`[data-col="${col}"]`)!;
+      if (task.parentElement !== target) target.append(task);
+      live.textContent = `${task.querySelector('.task-title')!.textContent}: ${label}. ${note}`;
+    };
+    board.addEventListener('click', async (e) => {
+      const button = (e.target as Element).closest('button');
+      const task = button?.closest<HTMLElement>('.task');
+      if (!task) return;
+      const started = task.dataset.state === 'todo';
+      task.querySelector('.task-actions')!.remove();
+      set(task, 'doing', 'Trabalhando', started ? 'Agente lendo o projeto…' : 'Resposta recebida, agente continuando…', 'doing');
+      task.focus({ preventScroll: true });
+      await wait(2000);
+      set(task, 'doing', 'Trabalhando', started ? 'Agente escrevendo o guia…' : 'Agente rodando os testes…', 'doing');
+      await wait(2000);
+      set(task, 'done', 'Pronto', task.dataset.after!, 'done');
+    });
+  });
+</script>

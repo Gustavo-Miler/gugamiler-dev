@@ -1,6 +1,6 @@
 # gugamiler.dev
 
-Portfólio de **Guga Miler** — sistemas sob medida para pequenas indústrias e operações que ainda rodam em planilha.
+Portfólio de **Guga Miler** — desenvolvedor full stack: sistemas sob medida, apps desktop e web e ferramentas com agentes de IA.
 
 Site estático em **Astro 5**, hospedado na **Cloudflare** (Workers Assets), domínio `gugamiler.dev`.
 
@@ -23,7 +23,7 @@ gugamiler-dev/
     ├── assets/cases/        # prints/mockups anonimizados (otimizados no build)
     ├── content.config.ts    # coleção "cases" (glob + schema Zod)
     ├── content/cases/       # um arquivo .md por case
-    ├── components/          # comparador, contato e ícones
+    ├── components/          # comparador, quadro de agentes, contato e ícones
     ├── data/contact.ts      # WhatsApp, e-mail e redes
     ├── layouts/BaseLayout.astro
     ├── pages/
@@ -56,9 +56,11 @@ npm run preview    # serve o build localmente
    summary: "Resumo de 2–3 linhas."
    role: "Seu papel no projeto"
    period: "ago–nov/2026"
-   status: "em produção"        # em produção | entregue | em desenvolvimento | pausado
+   status: "em produção"        # em produção | em beta | entregue | em desenvolvimento | pausado
    stack: ["Postgres + RLS", "PWA"]
-   highlights: ["O que mudou para o cliente"]
+   changesTitle: "Antes e depois"   # opcional
+   changes: [{ before: "Como era", after: "Como ficou" }]
+   visual: "board"              # opcional: board (quadro de agentes) | compare (planilha e sistema)
    metrics: [{ value: "5", label: "papéis de acesso" }]  # opcional
    featured: true               # aparece na home
    hero: "../../assets/cases/minha-tela.png"

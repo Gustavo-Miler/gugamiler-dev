@@ -6,8 +6,8 @@ import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import Contact from '../components/Contact.astro';
 import Icon from '../components/Icon.astro';
-import { social as profiles, whatsappUrl } from '../data/contact';
-import defaultImage from '../assets/cases/fabril-lotes-mock.png';
+import { social as profiles } from '../data/contact';
+import defaultImage from '../assets/cases/agentes-quadro.png';
 
 interface Props {
   title?: string;
@@ -18,12 +18,12 @@ interface Props {
 
 const {
   title,
-  description = 'Guga Miler desenvolve sistemas sob medida para pequenas indústrias que ainda rodam em planilha: produção, custo, estoque e acessos.',
+  description = 'Guga Miler é desenvolvedor full stack. Constrói sistemas sob medida, apps desktop e web e ferramentas com agentes de IA.',
   image = defaultImage,
   type = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} · Guga Miler` : 'Guga Miler · Sistemas sob medida para pequenas indústrias';
+const pageTitle = title ? `${title} · Guga Miler` : 'Guga Miler · Desenvolvedor full stack';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const social = await getImage({
   src: image, width: 1200, height: 630, fit: 'cover', position: 'left top', format: 'png', layout: 'none',
@@ -59,10 +59,10 @@ const socialUrl = new URL(social.src, Astro.site);
       <div class="wrap">
         <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">GM</span>Guga Miler</a>
         <nav aria-label="Principal">
-          <a class="nav-text" href="/#cases">Case</a>
-          <a class="nav-text" href="/#como-trabalho">Como trabalho</a>
+          <a class="nav-text" href="/#cases">Projetos</a>
+          <a class="nav-text" href="/#o-que-faco">O que eu faço</a>
           {profiles.map((p) => <a class="nav-icon" href={p.url} rel="me" aria-label={p.label} title={p.label}><Icon name={p.icon} size={19} /></a>)}
-          <a class="button small" href={whatsappUrl}><Icon name="whatsapp" size={18} />WhatsApp</a>
+          <a class="button small dark" href="#contato">Contato</a>
         </nav>
       </div>
     </header>

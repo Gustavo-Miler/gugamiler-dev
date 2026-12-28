@@ -2,7 +2,7 @@
 export const email = 'guga.miler.santos@gmail.com';
 export const whatsappNumber = '5591987652252';
 export const defaultMessage =
-  'Olá, Guga! Vi seu portfólio e queria conversar sobre um sistema para a minha operação.';
+  'Olá, Guga! Vi seu portfólio e queria conversar.';
 export const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(defaultMessage)}`;
 
 export const social = [

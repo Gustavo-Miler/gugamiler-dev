@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AgentBoard from '../../components/AgentBoard.astro';
+import Compare from '../../components/Compare.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -13,22 +15,24 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const { title, summary, role, period, status, stack, highlights, metrics, hero, heroAlt } = entry.data;
+const { title, summary, role, period, status, stack, changesTitle, changes, visual, metrics, hero, heroAlt, cover } = entry.data;
 const sections = headings.filter((h) => h.depth === 2);
 ---
 
-<BaseLayout title={title} description={summary} image={hero} type="article">
+<BaseLayout title={title} description={summary} image={hero ?? cover} type="article">
   <article class="case">
     <header class="case-header">
       <div class="wrap">
-        <a class="back" href="/#cases">← Todos os cases</a>
+        <a class="back" href="/#cases">← Todos os projetos</a>
         <h1>{title}</h1>
         <p class="lede">{summary}</p>
       </div>
     </header>
 
     <div class="wrap">
-      {hero && <Image class="case-hero" src={hero} alt={heroAlt} width={1160} loading="eager" fetchpriority="high" />}
+      {visual === 'board' && <AgentBoard />}
+      {visual === 'compare' && <Compare />}
+      {!visual && hero && <Image class="case-hero" src={hero} alt={heroAlt} width={1160} loading="eager" fetchpriority="high" />}
 
       {metrics.length > 0 && (
         <dl class="metrics">
@@ -49,10 +53,10 @@ const sections = headings.filter((h) => h.depth === 2);
           </nav>
         </aside>
         <div class="prose">
-          {highlights.length > 0 && (
+          {changes.length > 0 && (
             <section>
-              <h2>O que mudou na operação</h2>
-              <ul class="outcomes">{highlights.map((item) => <li>{item}</li>)}</ul>
+              <h2>{changesTitle}</h2>
+              <dl class="shifts">{changes.map((c) => <div><dt>{c.before}</dt><dd>{c.after}</dd></div>)}</dl>
             </section>
           )}
           <Content />
